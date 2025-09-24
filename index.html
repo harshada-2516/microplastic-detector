@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Microplastic Detector | Water Safety</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="brand">
+        <div class="logo">MP</div>
+        <div class="titles">
+          <h1>Microplastic Detector</h1>
+          <p>Water sample pre-filtration + CMOS detection + LED alert</p>
+        </div>
+      </div>
+      <nav class="nav">
+        <button class="nav-btn" data-target="#section-welcome">Welcome</button>
+        <button class="nav-btn" data-target="#section-register">Registration</button>
+        <button class="nav-btn" data-target="#section-home">Home</button>
+        <button class="nav-btn" data-target="#section-detection">Detection</button>
+        <button class="nav-btn" data-target="#section-results">Results</button>
+      </nav>
+    </header>
+
+    <main class="container">
+      <section id="section-welcome" class="section active">
+        <div class="hero card hero-center">
+          <h2>H2O Microplastic Detection System</h2>
+          <p class="hero-quote">“Every drop counts — protect what sustains life.”</p>
+          <div class="controls center">
+            <button class="primary" data-target="#section-login">Get Started</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="section-register" class="section">
+        <h2>Device Registration</h2>
+        <p class="muted">Register your device to begin testing.</p>
+        <form id="registration-form" class="card">
+          <div class="form-row">
+            <label for="reg-name">Name</label>
+            <input id="reg-name" name="name" type="text" placeholder="Your full name" required>
+          </div>
+          <div class="form-row">
+            <label for="reg-email">Email</label>
+            <input id="reg-email" name="email" type="email" placeholder="you@example.com" required>
+          </div>
+          <div class="form-row">
+            <label for="reg-device">Device ID</label>
+            <input id="reg-device" name="device" type="text" placeholder="e.g., DEV-001" required>
+          </div>
+          <button type="submit" class="primary">Register Device</button>
+          <p id="registration-status" class="status"></p>
+        </form>
+      </section>
+
+      <section id="section-login" class="section">
+        <h2>Login</h2>
+        <form id="login-form" class="card">
+          <div class="form-row">
+            <label for="login-email">Email</label>
+            <input id="login-email" name="email" type="email" placeholder="you@example.com" required>
+          </div>
+          <div class="form-row">
+            <label for="login-password">Password</label>
+            <input id="login-password" name="password" type="password" placeholder="••••••••" required>
+          </div>
+          <div class="controls">
+            <button type="submit" class="primary">Sign In</button>
+          </div>
+          <p id="login-status" class="status"></p>
+        </form>
+      </section>
+
+      <section id="section-home" class="section">
+        <h2>Home</h2>
+        <div class="grid two">
+          <div class="card">
+            <h3>Process Controller</h3>
+            <div class="form-row">
+              <label for="water-volume">Water Volume (mL)</label>
+              <input id="water-volume" type="number" min="50" step="10" value="250">
+            </div>
+            <div class="controls">
+              <button id="btn-start" class="primary">Start Test</button>
+              <button id="btn-reset" class="ghost">Reset</button>
+            </div>
+            <div class="progress">
+              <div id="progress-bar" class="progress-bar" style="width: 0%"></div>
+            </div>
+            <ul id="log" class="log"></ul>
+          </div>
+          <div class="card align-center">
+            <h3>LED Indicator</h3>
+            <div id="led" class="led led-off" aria-label="LED off"></div>
+            <p id="user-message" class="message muted">Awaiting start…</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="section-detection" class="section">
+        <h2>Detection — CMOS Camera View</h2>
+        <p class="muted">Shows the Microplastic AI image on the page.</p>
+        <div class="grid two">
+          <div class="card">
+            <h3>Camera / Image</h3>
+            <div class="image-stage">
+              <img id="ai-image" alt="Microplastic AI detection" src="C:\Users\Harshada\OneDrive\Desktop\SIH\Microplastic_vs_Debris_Analysis_Detail.jpg" />
+              <div id="ai-overlay" class="overlay" hidden></div>
+            </div>
+            <div class="controls">
+              <input id="image-upload" type="file" accept="image/*">
+              <button id="btn-detect" class="primary">Run AI Detection</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Detection Summary</h3>
+            <ul class="stats">
+              <li><span>Estimated particles detected:</span><strong id="stat-detected">0</strong></li>
+              <li><span>Estimated removed (after filtration):</span><strong id="stat-removed">0</strong></li>
+              <li><span>Estimated remaining:</span><strong id="stat-remaining">0</strong></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="section-results" class="section">
+        <h2>Results</h2>
+        <div class="card">
+          <div class="results-grid">
+            <div>
+              <div class="metric">
+                <span class="label">Water Volume (mL)</span>
+                <span id="res-volume" class="value">0</span>
+              </div>
+              <div class="metric">
+                <span class="label">Particles Detected</span>
+                <span id="res-detected" class="value">0</span>
+              </div>
+              <div class="metric">
+                <span class="label">Particles Removed</span>
+                <span id="res-removed" class="value">0</span>
+              </div>
+              <div class="metric">
+                <span class="label">Removal Efficiency</span>
+                <span id="res-efficiency" class="value">0%</span>
+              </div>
+            </div>
+            <div>
+              <canvas id="chart" width="420" height="220" aria-label="Results chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>© H2O Microplastic Detection System</p>
+      <p>
+        <a href="#" data-target="#section-login">Login</a>
+        ·
+        <a href="#" data-target="#section-register">Register</a>
+        ·
+        <a href="mailto:contact@example.com">Contact</a>
+      </p>
+    </footer>
+
+    <script>
+      const sections = Array.from(document.querySelectorAll('.section'));
+      const navButtons = Array.from(document.querySelectorAll('.nav-btn'));
+      navButtons.forEach(btn => btn.addEventListener('click', () => showSection(btn.dataset.target)));
+      document.querySelectorAll('[data-target]')
+        .forEach(el => el.addEventListener('click', () => showSection(el.getAttribute('data-target'))));
+      function showSection(selector) {
+        sections.forEach(s => s.classList.remove('active'));
+        const target = document.querySelector(selector);
+        if (target) target.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // Registration
+      const regForm = document.getElementById('registration-form');
+      const regStatus = document.getElementById('registration-status');
+      regForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const data = Object.fromEntries(new FormData(regForm).entries());
+        localStorage.setItem('mp:registration', JSON.stringify(data));
+        regStatus.textContent = 'Device registered successfully. You can start testing now.';
+        regStatus.classList.add('ok');
+        showSection('#section-home');
+      });
+
+      // Login (demo)
+      const loginForm = document.getElementById('login-form');
+      const loginStatus = document.getElementById('login-status');
+      if (loginForm) {
+        loginForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const data = Object.fromEntries(new FormData(loginForm).entries());
+          if (data.email && data.password) {
+            loginStatus.textContent = 'Login successful. Welcome back!';
+            loginStatus.classList.add('ok');
+            showSection('#section-register');
+          } else {
+            loginStatus.textContent = 'Please provide email and password.';
+          }
+        });
+      }
+
+      // Process simulation and hooks for hardware integration
+      const btnStart = document.getElementById('btn-start');
+      const btnReset = document.getElementById('btn-reset');
+      const progressBar = document.getElementById('progress-bar');
+      const logEl = document.getElementById('log');
+      const led = document.getElementById('led');
+      const userMessage = document.getElementById('user-message');
+      const waterVolumeInput = document.getElementById('water-volume');
+
+      let runState = { stage: 'idle', detected: 0, removed: 0, volume: 0 };
+
+      function appendLog(message) {
+        const li = document.createElement('li');
+        li.textContent = message;
+        logEl.prepend(li);
+      }
+
+      function setProgress(percent) {
+        progressBar.style.width = percent + '%';
+        progressBar.setAttribute('aria-valuenow', String(percent));
+      }
+
+      function setLED(state) {
+        led.classList.remove('led-off', 'led-on', 'led-warn');
+        if (state === 'on') led.classList.add('led-on');
+        else if (state === 'warn') led.classList.add('led-warn');
+        else led.classList.add('led-off');
+      }
+
+      function hardwareSendMessage(msg) {
+        userMessage.textContent = msg;
+      }
+
+      async function simulateHardwareFlow() {
+        btnStart.disabled = true;
+        btnReset.disabled = true;
+        runState = { stage: 'start', detected: 0, removed: 0, volume: Number(waterVolumeInput.value) || 0 };
+        setLED('off');
+        setProgress(5);
+        appendLog('Water sample taken.');
+        hardwareSendMessage('Water sample collection started.');
+        await wait(800);
+
+        runState.stage = 'prefilter';
+        setProgress(25);
+        appendLog('Pre-filtration through microfilter membrane.');
+        hardwareSendMessage('Pre-filtration in progress…');
+        await wait(1200);
+
+        runState.stage = 'detect';
+        setProgress(60);
+        appendLog('CMOS camera capturing sample for AI detection.');
+        hardwareSendMessage('Analyzing sample with CMOS + AI…');
+        await wait(1500);
+
+        const detected = 50 + Math.floor(Math.random() * 150); // simulated particles
+        const removed = Math.floor(detected * (0.6 + Math.random() * 0.3));
+        runState.detected = detected;
+        runState.removed = removed;
+
+        setProgress(85);
+        setLED(detected > 20 ? 'on' : 'off');
+        appendLog(`Microplastics detected: ${detected}. LED ${detected > 20 ? 'ON' : 'OFF'}.`);
+        hardwareSendMessage(detected > 20 ? 'Warning: Microplastics detected.' : 'No significant microplastics detected.');
+        await wait(800);
+
+        runState.stage = 'complete';
+        setProgress(100);
+        appendLog('Process complete. Results ready.');
+        hardwareSendMessage('Process complete. Check Results tab.');
+        updateStatsFromRun();
+        btnStart.disabled = false;
+        btnReset.disabled = false;
+        showSection('#section-results');
+      }
+
+      function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+      btnStart.addEventListener('click', simulateHardwareFlow);
+      btnReset.addEventListener('click', () => {
+        runState = { stage: 'idle', detected: 0, removed: 0, volume: 0 };
+        setLED('off');
+        setProgress(0);
+        logEl.innerHTML = '';
+        userMessage.textContent = 'Awaiting start…';
+      });
+
+      // Detection image logic (simulated AI overlay)
+      const uploadEl = document.getElementById('image-upload');
+      const aiImage = document.getElementById('ai-image');
+      const aiOverlay = document.getElementById('ai-overlay');
+      const statDetected = document.getElementById('stat-detected');
+      const statRemoved = document.getElementById('stat-removed');
+      const statRemaining = document.getElementById('stat-remaining');
+      document.getElementById('btn-detect').addEventListener('click', () => {
+        const boxes = generateRandomBoxes(6 + Math.floor(Math.random() * 8));
+        drawBoxes(overlapToImageSpace(boxes, aiImage));
+        const total = boxes.length;
+        const removed = Math.floor(total * 0.7);
+        const remaining = Math.max(0, total - removed);
+        statDetected.textContent = String(total);
+        statRemoved.textContent = String(removed);
+        statRemaining.textContent = String(remaining);
+      });
+
+      uploadEl.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        aiImage.src = url;
+        aiOverlay.innerHTML = '';
+        aiOverlay.hidden = true;
+      });
+
+      function generateRandomBoxes(count) {
+        const arr = [];
+        for (let i = 0; i < count; i++) {
+          arr.push({ x: Math.random(), y: Math.random(), w: 0.1 + Math.random() * 0.2, h: 0.04 + Math.random() * 0.08 });
+        }
+        return arr;
+      }
+
+      function overlapToImageSpace(boxes, img) {
+        const rect = img.getBoundingClientRect();
+        return boxes.map(b => ({ x: b.x * rect.width, y: b.y * rect.height, w: b.w * rect.width, h: b.h * rect.height }));
+      }
+
+      function drawBoxes(boxes) {
+        aiOverlay.innerHTML = '';
+        aiOverlay.hidden = false;
+        boxes.forEach(b => {
+          const el = document.createElement('div');
+          el.className = 'bbox';
+          el.style.left = b.x + 'px';
+          el.style.top = b.y + 'px';
+          el.style.width = b.w + 'px';
+          el.style.height = b.h + 'px';
+          aiOverlay.appendChild(el);
+        });
+      }
+
+      // Results aggregation
+      const resVolume = document.getElementById('res-volume');
+      const resDetected = document.getElementById('res-detected');
+      const resRemoved = document.getElementById('res-removed');
+      const resEfficiency = document.getElementById('res-efficiency');
+      const chartCanvas = document.getElementById('chart');
+      const ctx = chartCanvas.getContext('2d');
+
+      function updateStatsFromRun() {
+        const volume = runState.volume;
+        const detected = runState.detected;
+        const removed = runState.removed;
+        const efficiency = detected > 0 ? Math.round((removed / detected) * 100) : 0;
+        resVolume.textContent = String(volume);
+        resDetected.textContent = String(detected);
+        resRemoved.textContent = String(removed);
+        resEfficiency.textContent = efficiency + '%';
+        drawMiniBarChart(ctx, [detected, removed, Math.max(0, detected - removed)], ['Detected', 'Removed', 'Remaining']);
+      }
+
+      function drawMiniBarChart(ctx, values, labels) {
+        const w = ctx.canvas.width, h = ctx.canvas.height;
+        ctx.clearRect(0, 0, w, h);
+        const max = Math.max(...values, 1);
+        const padding = 36;
+        const barW = (w - padding * 2) / values.length - 20;
+        const baseY = h - padding;
+        ctx.font = '12px Inter, system-ui, sans-serif';
+        values.forEach((v, i) => {
+          const x = padding + i * (barW + 20);
+          const bh = Math.round((v / max) * (h - padding * 2));
+          ctx.fillStyle = i === 0 ? '#2563eb' : i === 1 ? '#16a34a' : '#f59e0b';
+          ctx.fillRect(x, baseY - bh, barW, bh);
+          ctx.fillStyle = '#111827';
+          ctx.fillText(labels[i], x, baseY + 16);
+          ctx.fillText(String(v), x, baseY - bh - 6);
+        });
+        // axes
+        ctx.strokeStyle = '#e5e7eb';
+        ctx.beginPath();
+        ctx.moveTo(padding - 10, baseY + 0.5);
+        ctx.lineTo(w - padding + 10, baseY + 0.5);
+        ctx.stroke();
+      }
+
+      // Simple state restore
+      (function init() {
+        const reg = localStorage.getItem('mp:registration');
+        if (reg) {
+          try {
+            const data = JSON.parse(reg);
+            document.getElementById('reg-name').value = data.name || '';
+            document.getElementById('reg-email').value = data.email || '';
+            document.getElementById('reg-device').value = data.device || '';
+          } catch {}
+        }
+      })();
+    </script>
+  </body>
+</html>
